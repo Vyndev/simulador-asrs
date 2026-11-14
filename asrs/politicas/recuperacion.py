@@ -11,19 +11,19 @@ class PoliticaRecuperacionFCFS:
 
     def _masAntiguo(self, instancia_estanteria, escalar_sku, matriz_candidatas):
         # Devuelve el índice del ítem más antiguo del SKU entre las celdas candidatas, o una tupla vacía si no hay ninguno
-        vector_indice_elegido = ()
+        # Recorre las celdas en el orden de la matriz con listas de Python, que es mucho más rápido que indexar la matriz celda por celda
+        escalar_elegido = None
         escalar_generacion_minima = None
+        matriz_items = instancia_estanteria.matriz_contenedor_items
 
-        for vector_indice in np.argwhere(matriz_candidatas):
-            vector_indice = tuple(vector_indice)
-            instancia_item = instancia_estanteria.matriz_contenedor_items[vector_indice]
-            if instancia_item.escalar_sku != escalar_sku:
+        for escalar_posicion, (booleano_candidata, instancia_item) in enumerate(zip(matriz_candidatas.ravel().tolist(), matriz_items.ravel().tolist())):
+            if not booleano_candidata or instancia_item.escalar_sku != escalar_sku:
                 continue
             if escalar_generacion_minima is None or instancia_item.escalar_etiqueta_generacion < escalar_generacion_minima:
                 escalar_generacion_minima = instancia_item.escalar_etiqueta_generacion
-                vector_indice_elegido = vector_indice
+                escalar_elegido = escalar_posicion
 
-        return vector_indice_elegido
+        return () if escalar_elegido is None else tuple(np.unravel_index(escalar_elegido, matriz_items.shape))
 
     def seleccionar(self, instancia_estanteria, escalar_sku):
         # Devuelve el índice del ítem más antiguo del SKU solicitado, o una tupla vacía si no hay ninguno

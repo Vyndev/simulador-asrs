@@ -1,0 +1,736 @@
+{
+ "b0": {
+  "fcfs": {
+   "replicas": 30,
+   "agente:ppo": {
+    "horas": 1287.2533357222223,
+    "ic_horas": 65.48702435420464,
+    "reubicaciones": 15708.0,
+    "diferencia_pct": null,
+    "ic_diferencia_pct": null,
+    "p_bonferroni": null
+   },
+   "agente:dqn": {
+    "horas": 1367.9384513888892,
+    "ic_horas": 77.18504592680868,
+    "reubicaciones": 15166.7,
+    "diferencia_pct": 6.134158044496801,
+    "ic_diferencia_pct": 1.6003622071888375,
+    "p_bonferroni": 7.711350917816162e-07
+   },
+   "mas_cercana_grua": {
+    "horas": 1481.6249748333335,
+    "ic_horas": 43.85381752539719,
+    "reubicaciones": 10248.2,
+    "diferencia_pct": 16.015826907911077,
+    "ic_diferencia_pct": 2.826481354977654,
+    "p_bonferroni": 3.725290298461914e-09
+   },
+   "friedman_p": 1.0969324436797265e-10
+  }
+ },
+ "b1": {
+  "fcfs": {
+   "replicas": 30,
+   "agente:sin_estanteria": {
+    "horas": 1285.2212680555554,
+    "ic_horas": 64.03308035203699,
+    "reubicaciones": 13836.5,
+    "diferencia_pct": -0.08821018790873689,
+    "ic_diferencia_pct": 0.8299046855609483,
+    "p_bonferroni": 1.0
+   },
+   "agente:completa": {
+    "horas": 1287.2533357222223,
+    "ic_horas": 65.48702435420464,
+    "reubicaciones": 15708.0,
+    "diferencia_pct": null,
+    "ic_diferencia_pct": null,
+    "p_bonferroni": null
+   },
+   "agente:sin_rotacion": {
+    "horas": 1294.6985236111109,
+    "ic_horas": 70.08026900748685,
+    "reubicaciones": 17605.066666666666,
+    "diferencia_pct": 0.4799433936057885,
+    "ic_diferencia_pct": 0.7211995230877184,
+    "p_bonferroni": 0.3517542704939842
+   },
+   "agente:sin_historia": {
+    "horas": 1297.1073050555556,
+    "ic_horas": 68.73555345220133,
+    "reubicaciones": 17460.933333333334,
+    "diferencia_pct": 0.713638182592898,
+    "ic_diferencia_pct": 0.9578144292883501,
+    "p_bonferroni": 0.1706068217754364
+   },
+   "mas_cercana_grua": {
+    "horas": 1481.6249748333335,
+    "ic_horas": 43.85381752539719,
+    "reubicaciones": 10248.2,
+    "diferencia_pct": 16.015826907911077,
+    "ic_diferencia_pct": 2.826481354977654,
+    "p_bonferroni": 7.450580596923828e-09
+   },
+   "friedman_p": 1.6899022567800272e-13,
+   "friedman_agentes_p": 0.032071640825265195
+  }
+ },
+ "b2": {
+  "fcfs": {
+   "replicas": 30,
+   "agente": {
+    "horas": 4788.198925259259,
+    "ic_horas": 214.20447362030666,
+    "reubicaciones": 56462.933333333334,
+    "diferencia_pct": null,
+    "ic_diferencia_pct": null,
+    "p_bonferroni": null
+   },
+   "mas_cercana_grua": {
+    "horas": 5668.998246935184,
+    "ic_horas": 98.57837996706357,
+    "reubicaciones": 36130.76666666667,
+    "diferencia_pct": 19.45364014013211,
+    "ic_diferencia_pct": 3.521089234837404,
+    "p_bonferroni": 9.313225746154785e-09
+   },
+   "mas_cercana_es": {
+    "horas": 5915.071905583332,
+    "ic_horas": 90.60567274938742,
+    "reubicaciones": 47554.1,
+    "diferencia_pct": 24.741765825000606,
+    "ic_diferencia_pct": 4.034169293718354,
+    "p_bonferroni": 9.313225746154785e-09
+   },
+   "basada_en_clases": {
+    "horas": 6957.02254377778,
+    "ic_horas": 132.6274533043926,
+    "reubicaciones": 33478.8,
+    "diferencia_pct": 47.6815141761015,
+    "ic_diferencia_pct": 8.15649056268543,
+    "p_bonferroni": 9.313225746154785e-09
+   },
+   "aleatoria": {
+    "horas": 7348.185594083334,
+    "ic_horas": 42.531971716500465,
+    "reubicaciones": 21087.2,
+    "diferencia_pct": 55.735652246121774,
+    "ic_diferencia_pct": 7.357346481346924,
+    "p_bonferroni": 9.313225746154785e-09
+   },
+   "full_turnover": {
+    "horas": 8266.421036194446,
+    "ic_horas": 123.3958778866412,
+    "reubicaciones": 23435.1,
+    "diferencia_pct": 75.67793295854548,
+    "ic_diferencia_pct": 9.915794608293687,
+    "p_bonferroni": 9.313225746154785e-09
+   },
+   "friedman_p": 2.25197001916945e-30,
+   "mejor_heuristica": "mas_cercana_grua",
+   "desviacion_diferencia_pct": 6.776560420582638,
+   "diferencia_frente_mejor_pct": -15.769379638628093,
+   "ic_frente_mejor_pct": 2.5304092471576074,
+   "p_frente_mejor": 1.862645149230957e-09,
+   "victorias_sobre_control": 22,
+   "minima_detectable_pct": 3.587236928214229,
+   "victorias_agente": 30
+  },
+  "fcfs_accesible": {
+   "replicas": 30,
+   "agente": {
+    "horas": 4558.346964703703,
+    "ic_horas": 174.01406886837316,
+    "reubicaciones": 27815.733333333334,
+    "diferencia_pct": null,
+    "ic_diferencia_pct": null,
+    "p_bonferroni": null
+   },
+   "mas_cercana_grua": {
+    "horas": 5594.916959722223,
+    "ic_horas": 101.0344731220739,
+    "reubicaciones": 27276.666666666668,
+    "diferencia_pct": 23.455393197638593,
+    "ic_diferencia_pct": 2.9033085162034276,
+    "p_bonferroni": 9.313225746154785e-09
+   },
+   "mas_cercana_es": {
+    "horas": 5811.282772944444,
+    "ic_horas": 81.87759335557844,
+    "reubicaciones": 34913.63333333333,
+    "diferencia_pct": 28.375754239837647,
+    "ic_diferencia_pct": 3.506768605371344,
+    "p_bonferroni": 9.313225746154785e-09
+   },
+   "basada_en_clases": {
+    "horas": 6816.720371935185,
+    "ic_horas": 120.30709558976135,
+    "reubicaciones": 21361.366666666665,
+    "diferencia_pct": 51.39372765269727,
+    "ic_diferencia_pct": 7.386019833372315,
+    "p_bonferroni": 9.313225746154785e-09
+   },
+   "aleatoria": {
+    "horas": 7248.219790592594,
+    "ic_horas": 55.6112864896681,
+    "reubicaciones": 12317.533333333333,
+    "diferencia_pct": 60.85346030353382,
+    "ic_diferencia_pct": 7.031166443803958,
+    "p_bonferroni": 9.313225746154785e-09
+   },
+   "full_turnover": {
+    "horas": 7929.287962083335,
+    "ic_horas": 158.39964448662923,
+    "reubicaciones": 8051.133333333333,
+    "diferencia_pct": 76.49548870727246,
+    "ic_diferencia_pct": 9.782965246689693,
+    "p_bonferroni": 9.313225746154785e-09
+   },
+   "friedman_p": 2.25197001916945e-30,
+   "mejor_heuristica": "mas_cercana_grua",
+   "desviacion_diferencia_pct": 5.123667603365113,
+   "diferencia_frente_mejor_pct": -18.68761300414318,
+   "ic_frente_mejor_pct": 1.9132089258051994,
+   "p_frente_mejor": 1.862645149230957e-09,
+   "victorias_sobre_control": 8,
+   "minima_detectable_pct": 2.7122623416535494,
+   "victorias_agente": 30
+  }
+ },
+ "b3": {
+  "resumen": {
+   "bloques": 18,
+   "media_por_nivel": {
+    "baja": 14.239005120627594,
+    "real": 14.706222317320787,
+    "alta": 22.41104636265325
+   },
+   "friedman_p": 3.153139683196173e-07,
+   "page_p": 7.196335287796441e-08,
+   "escenarios_con_ventaja": 54,
+   "escenarios_significativos": 53,
+   "escenarios": 54
+  },
+  "filas": [
+   {
+    "fuente": "calzado",
+    "llenado": 0.5,
+    "recuperacion": "fcfs",
+    "baja": {
+     "ventaja_pct": 19.516639784367573,
+     "ic": 0.7981520863790782,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "real": {
+     "ventaja_pct": 19.77417235071078,
+     "ic": 1.70679745768643,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "alta": {
+     "ventaja_pct": 23.659639226351153,
+     "ic": 1.8628057175958517,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    }
+   },
+   {
+    "fuente": "calzado",
+    "llenado": 0.5,
+    "recuperacion": "fcfs_accesible",
+    "baja": {
+     "ventaja_pct": 26.03845351125119,
+     "ic": 0.6122199862972953,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "real": {
+     "ventaja_pct": 25.951810416870067,
+     "ic": 1.506469716194356,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "alta": {
+     "ventaja_pct": 28.37073089041051,
+     "ic": 2.0635120386573194,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    }
+   },
+   {
+    "fuente": "calzado",
+    "llenado": 0.7,
+    "recuperacion": "fcfs",
+    "baja": {
+     "ventaja_pct": 7.488152558550984,
+     "ic": 2.0147752559077885,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "real": {
+     "ventaja_pct": 8.774540983512768,
+     "ic": 2.310797587705226,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "alta": {
+     "ventaja_pct": 21.054552822589898,
+     "ic": 2.678225748139095,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    }
+   },
+   {
+    "fuente": "calzado",
+    "llenado": 0.7,
+    "recuperacion": "fcfs_accesible",
+    "baja": {
+     "ventaja_pct": 14.837529377375645,
+     "ic": 2.2149913374186396,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "real": {
+     "ventaja_pct": 15.554548380790305,
+     "ic": 2.536650676406065,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "alta": {
+     "ventaja_pct": 27.442926521062294,
+     "ic": 2.365074969451868,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    }
+   },
+   {
+    "fuente": "calzado",
+    "llenado": 0.85,
+    "recuperacion": "fcfs",
+    "baja": {
+     "ventaja_pct": 1.834420847333384,
+     "ic": 1.512792890110363,
+     "p": 0.009765625,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "real": {
+     "ventaja_pct": 1.7460881980821856,
+     "ic": 2.0047914122557793,
+     "p": 0.10546875,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "alta": {
+     "ventaja_pct": 14.113804154138899,
+     "ic": 4.429476710171636,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    }
+   },
+   {
+    "fuente": "calzado",
+    "llenado": 0.85,
+    "recuperacion": "fcfs_accesible",
+    "baja": {
+     "ventaja_pct": 7.764899577629238,
+     "ic": 1.4771295156025555,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "real": {
+     "ventaja_pct": 7.3406160684554065,
+     "ic": 1.826620788671508,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "alta": {
+     "ventaja_pct": 19.568036959414286,
+     "ic": 4.131220915711292,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    }
+   },
+   {
+    "fuente": "ecommerce",
+    "llenado": 0.5,
+    "recuperacion": "fcfs",
+    "baja": {
+     "ventaja_pct": 17.09815309799246,
+     "ic": 2.7941356602424214,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "real": {
+     "ventaja_pct": 20.930972302242953,
+     "ic": 2.0324837345152393,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "alta": {
+     "ventaja_pct": 21.080024639586718,
+     "ic": 4.609042169012185,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    }
+   },
+   {
+    "fuente": "ecommerce",
+    "llenado": 0.5,
+    "recuperacion": "fcfs_accesible",
+    "baja": {
+     "ventaja_pct": 21.927706028477775,
+     "ic": 2.004628405145373,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "real": {
+     "ventaja_pct": 23.275158560160566,
+     "ic": 2.1587014613828894,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "alta": {
+     "ventaja_pct": 26.24746673544621,
+     "ic": 3.7526347842787424,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    }
+   },
+   {
+    "fuente": "ecommerce",
+    "llenado": 0.7,
+    "recuperacion": "fcfs",
+    "baja": {
+     "ventaja_pct": 15.936025185298774,
+     "ic": 3.767855323503269,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "real": {
+     "ventaja_pct": 15.387772803392602,
+     "ic": 3.962055160700497,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "alta": {
+     "ventaja_pct": 24.463779708096187,
+     "ic": 4.369913948666909,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    }
+   },
+   {
+    "fuente": "ecommerce",
+    "llenado": 0.7,
+    "recuperacion": "fcfs_accesible",
+    "baja": {
+     "ventaja_pct": 19.251199812242934,
+     "ic": 3.3371746720924125,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "real": {
+     "ventaja_pct": 20.115831174209966,
+     "ic": 3.7323447931868006,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "alta": {
+     "ventaja_pct": 27.410729737492044,
+     "ic": 4.97968066226619,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    }
+   },
+   {
+    "fuente": "ecommerce",
+    "llenado": 0.85,
+    "recuperacion": "fcfs",
+    "baja": {
+     "ventaja_pct": 14.862124692120412,
+     "ic": 4.627121258038742,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "real": {
+     "ventaja_pct": 15.318646978087225,
+     "ic": 4.542229152654374,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "alta": {
+     "ventaja_pct": 23.039063374896966,
+     "ic": 8.088505454187619,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    }
+   },
+   {
+    "fuente": "ecommerce",
+    "llenado": 0.85,
+    "recuperacion": "fcfs_accesible",
+    "baja": {
+     "ventaja_pct": 17.71498538007153,
+     "ic": 3.6404321731881413,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "real": {
+     "ventaja_pct": 18.510041176674555,
+     "ic": 3.66479223007462,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "alta": {
+     "ventaja_pct": 23.21656194654039,
+     "ic": 6.420505944978528,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    }
+   },
+   {
+    "fuente": "inventario_sintetico",
+    "llenado": 0.5,
+    "recuperacion": "fcfs",
+    "baja": {
+     "ventaja_pct": 12.029175492728806,
+     "ic": 0.10615087933860465,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "real": {
+     "ventaja_pct": 12.029175492728806,
+     "ic": 0.10615087933860465,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "alta": {
+     "ventaja_pct": 24.258747963229705,
+     "ic": 1.4443306216246043,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    }
+   },
+   {
+    "fuente": "inventario_sintetico",
+    "llenado": 0.5,
+    "recuperacion": "fcfs_accesible",
+    "baja": {
+     "ventaja_pct": 20.682488062408705,
+     "ic": 0.09830171519720178,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "real": {
+     "ventaja_pct": 20.682488062408705,
+     "ic": 0.09830171519720178,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "alta": {
+     "ventaja_pct": 28.300172044864972,
+     "ic": 1.204255058042453,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    }
+   },
+   {
+    "fuente": "inventario_sintetico",
+    "llenado": 0.7,
+    "recuperacion": "fcfs",
+    "baja": {
+     "ventaja_pct": 7.507776050319673,
+     "ic": 0.1486078939628558,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "real": {
+     "ventaja_pct": 7.507776050319673,
+     "ic": 0.1486078939628558,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "alta": {
+     "ventaja_pct": 17.45712149134942,
+     "ic": 1.8632551478796036,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    }
+   },
+   {
+    "fuente": "inventario_sintetico",
+    "llenado": 0.7,
+    "recuperacion": "fcfs_accesible",
+    "baja": {
+     "ventaja_pct": 14.467848758476887,
+     "ic": 0.21142755907731112,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "real": {
+     "ventaja_pct": 14.467848758476887,
+     "ic": 0.21142755907731112,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "alta": {
+     "ventaja_pct": 23.366039050798488,
+     "ic": 2.0387610030101286,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    }
+   },
+   {
+    "fuente": "inventario_sintetico",
+    "llenado": 0.85,
+    "recuperacion": "fcfs",
+    "baja": {
+     "ventaja_pct": 7.313213450190197,
+     "ic": 0.07412961826288345,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "real": {
+     "ventaja_pct": 7.313213450190197,
+     "ic": 0.07412961826288345,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "alta": {
+     "ventaja_pct": 12.221564670579095,
+     "ic": 2.3619267033121125,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    }
+   },
+   {
+    "fuente": "inventario_sintetico",
+    "llenado": 0.85,
+    "recuperacion": "fcfs_accesible",
+    "baja": {
+     "ventaja_pct": 10.031300504460532,
+     "ic": 0.16073357204183447,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "real": {
+     "ventaja_pct": 10.031300504460532,
+     "ic": 0.16073357204183447,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    },
+    "alta": {
+     "ventaja_pct": 18.127872590911295,
+     "ic": 1.7749961477288074,
+     "p": 0.001953125,
+     "replicas": 10,
+     "mejor": "mas_cercana_grua"
+    }
+   }
+  ],
+  "reubicaciones_por_100_tareas": {
+   "agente|fcfs": {
+    "0.5": 15.45557270233196,
+    "0.7": 16.422856652949246,
+    "0.85": 16.95361796982167
+   },
+   "agente|fcfs_accesible": {
+    "0.5": 7.322942386831276,
+    "0.7": 6.915243484224965,
+    "0.85": 6.6324588477366255
+   },
+   "mas_cercana_grua|fcfs": {
+    "0.5": 1.4195387517146776,
+    "0.7": 8.305967078189301,
+    "0.85": 11.178652263374486
+   },
+   "mas_cercana_grua|fcfs_accesible": {
+    "0.5": 0.9498885459533608,
+    "0.7": 4.321476337448559,
+    "0.85": 5.941632373113854
+   }
+  }
+ },
+ "b4": {
+  "fcfs": {
+   "vistas": {
+    "n": 43,
+    "diferencia_pct": -9.937722677634735,
+    "ic": 1.9982354117673218
+   },
+   "no_vistas": {
+    "n": 43,
+    "diferencia_pct": -9.980635893701873,
+    "ic": 1.8076856482886963
+   },
+   "mann_whitney_p": 0.7492952885272326
+  },
+  "fcfs_accesible": {
+   "vistas": {
+    "n": 53,
+    "diferencia_pct": -16.67318329199563,
+    "ic": 1.9649434177528313
+   },
+   "no_vistas": {
+    "n": 53,
+    "diferencia_pct": -16.27313400610238,
+    "ic": 1.8994125390918206
+   },
+   "mann_whitney_p": 0.5695756166301615
+  }
+ }
+}

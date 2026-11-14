@@ -11,6 +11,7 @@ dependencies = ["numpy", "pandas"]
 
 [project.optional-dependencies]
 pruebas = ["pytest"]
+rl = ["torch", "scipy", "matplotlib"]  # agente (asrs/agente/ppo.py y dqn.py) y análisis de los experimentos
 
 [tool.setuptools.packages.find]
 include = ["asrs*"]

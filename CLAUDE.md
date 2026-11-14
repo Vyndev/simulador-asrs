@@ -11,12 +11,15 @@ pip install -e .                                   # instala el paquete asrs (nu
 python scripts/main.py [--config experimentos/x.json]   # simulación completa -> salidas/*.csv
 python scripts/visualizar.py --servir [--puerto N --sin-abrir]   # herramienta web interactiva
 python scripts/visualizar.py --abrir               # HTML autónomo en salidas/visualizacion.html
-python -m unittest discover -s tests               # todas las pruebas
+python scripts/experimentos.py entrenar --recuperacion fcfs --escenarios todos --pasos 600000 --salida salidas/modelos/agente_fcfs.pt   # entrena el agente (PPO), ~2 h
+python scripts/experimentos.py evaluar --bloque b2 --metodos heuristicas agente=salidas/modelos/agente_{rec}.pt   # réplicas pareadas, se puede retomar
+python scripts/analizar.py                         # pruebas estadísticas, tablas y figuras del capítulo 11 (escribe en ../tesis)
+python -m unittest discover -s tests               # todas las pruebas (requiere pytest instalado)
 python -m unittest tests.test_politicas            # un módulo
 python -m unittest tests.test_politicas.NombreClase.test_metodo   # una prueba
 ```
 
-No hay linter configurado. Un año completo (525 600 tareas) tarda ~3,5 min por política; para probar usa listas cortas (las pruebas usan 72 tareas). Todo lo generado va a `salidas/` (ignorada por git).
+Los comandos de cada bloque de la tesis están en `experimentos/bloques.sh`. No uses `pkill -f experimentos.py` desde un shell cuyo comando contenga ese texto (se mata a sí mismo): usa `kill <PID>`. No hay linter configurado. Un año completo (525 600 tareas) tarda ~3,5 min por política; para probar usa listas cortas (las pruebas usan 72 tareas). Todo lo generado va a `salidas/` (ignorada por git).
 
 ## Arquitectura
 
@@ -27,13 +30,13 @@ Dependencias solo hacia abajo: `simulacion` → `control` → `politicas` → `d
 - `asrs/politicas/`: subclases de `PoliticaAsignacion` que implementan `matrizCriterio`; se registran en `registro.py` y su clave se añade a `vector_politicas_asignacion`. Hay 5 políticas de asignación (aleatoria, basada en clases, full_turnover, más cercana al E/S y más cercana a la grúa; las dos con zonas solo tienen plan fijo, no replanifican) y 2 de recuperación (FCFS estricto / entre accesibles). Reubicar es almacenar un ítem ya en la estantería.
 - `asrs/control/controlador_grua.py` ejecuta la secuencia con las políticas; `asrs/cinematica.py` da el perfil trapezoidal de la grúa.
 - `asrs/simulacion/`: réplicas (semilla `escalar_semilla + i`), ejecución en paralelo, estadística pareada (IC 95 % con t de Student) y CSV.
-- `asrs/agente/`: capa de observación para el agente de aprendizaje (perfil de SKU y celdas candidatas); no cambia la simulación.
+- `asrs/agente/`: el agente de aprendizaje. `perfil.py` y `candidatos.py` son la observación (perfil de SKU y celdas candidatas), `politica.py` es la política que el controlador llama (`PoliticaAgente`, sin torch), `ppo.py` y `dqn.py` son los algoritmos de un solo archivo con la red por candidata. No cambia la simulación. `scripts/experimentos.py` entrena y evalúa (bloques B0 a B4 de la tesis) y `scripts/analizar.py` hace la estadística.
 - `asrs/visualizacion/`: servidor local + `plantilla.html` (Three.js incluido en `vendor/`, sin internet).
 
 ## Reglas del modelo que no son evidentes
 
 - **Comparación pareada:** en cada réplica todas las políticas procesan la misma secuencia de llenado y de operación; cada política tiene semilla derivada de su posición en el registro, no de su posición en la lista de políticas evaluadas. No rompas esto al tocar semillas.
-- **Minimización de varianza** es fija en todas las políticas, también en el agente (primero la capa libre más profunda entre todas las candidatas, luego el criterio de la política y por último azar; llena los fondos de todos los canales antes que los frentes). El agente aprende el criterio dentro de esa capa (`mascara_candidatas`). Sin la regla, un agente libre deja fondos inaccesibles, descarta almacenamientos y "gana" haciendo menos operaciones.
+- **Minimización de varianza** es fija en las cinco heurísticas (primero la capa libre más profunda entre todas las candidatas, luego el criterio de la política y por último azar; llena los fondos de todos los canales antes que los frentes). El agente elige entre la celda libre más profunda de cada canal (`mascara_candidatas`): nunca deja un fondo inaccesible ni pierde tareas, contiene siempre la celda de cualquier heurística y puede preferir un frente cercano a un fondo lejano (decisión del 2026-11-13). Un agente que pudiera ocupar un frente con el fondo libre descarta almacenamientos y "gana" haciendo menos operaciones.
 - La cercanía entre celdas es tiempo Chebyshev en el plano xy y ignora la profundidad.
 - Con la configuración por defecto, los resultados deben coincidir exactamente con corridas previas; cambios que alteren números requieren una entrada en `docs/decisiones.md`.
 
