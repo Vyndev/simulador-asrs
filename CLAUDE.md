@@ -11,8 +11,10 @@ pip install -e .                                   # instala el paquete asrs (nu
 python scripts/main.py [--config experimentos/x.json]   # simulación completa -> salidas/*.csv
 python scripts/visualizar.py --servir [--puerto N --sin-abrir]   # herramienta web interactiva
 python scripts/visualizar.py --abrir               # HTML autónomo en salidas/visualizacion.html
+python scripts/visualizar.py --config experimentos/escenario_base_tesis.json --replicas 1 --estadistica 10 --salida sustentacion.html   # carrera del agente frente a la mejor heurística con estadística incrustada, ~5 min
 python scripts/experimentos.py entrenar --recuperacion fcfs --escenarios todos --pasos 600000 --salida salidas/modelos/agente_fcfs.pt   # entrena el agente (PPO), ~2 h
 python scripts/experimentos.py evaluar --bloque b2 --metodos heuristicas agente=salidas/modelos/agente_{rec}.pt   # réplicas pareadas, se puede retomar
+python scripts/cluster.py coordinador --bloque b2 --metodos heuristicas agente=experimentos/modelos/agente_{rec}.pt   # reparte un bloque entre equipos; imprime el comando del trabajador
 python scripts/analizar.py                         # pruebas estadísticas, tablas y figuras del capítulo 11 (escribe en ../tesis)
 python -m unittest discover -s tests               # todas las pruebas (requiere pytest instalado)
 python -m unittest tests.test_politicas            # un módulo
@@ -30,7 +32,7 @@ Dependencias solo hacia abajo: `simulacion` → `control` → `politicas` → `d
 - `asrs/politicas/`: subclases de `PoliticaAsignacion` que implementan `matrizCriterio`; se registran en `registro.py` y su clave se añade a `vector_politicas_asignacion`. Hay 5 políticas de asignación (aleatoria, basada en clases, full_turnover, más cercana al E/S y más cercana a la grúa; las dos con zonas solo tienen plan fijo, no replanifican) y 2 de recuperación (FCFS estricto / entre accesibles). Reubicar es almacenar un ítem ya en la estantería.
 - `asrs/control/controlador_grua.py` ejecuta la secuencia con las políticas; `asrs/cinematica.py` da el perfil trapezoidal de la grúa.
 - `asrs/simulacion/`: réplicas (semilla `escalar_semilla + i`), ejecución en paralelo, estadística pareada (IC 95 % con t de Student) y CSV.
-- `asrs/agente/`: el agente de aprendizaje. `perfil.py` y `candidatos.py` son la observación (perfil de SKU y celdas candidatas), `politica.py` es la política que el controlador llama (`PoliticaAgente`, sin torch), `ppo.py` y `dqn.py` son los algoritmos de un solo archivo con la red por candidata. No cambia la simulación. `scripts/experimentos.py` entrena y evalúa (bloques B0 a B4 de la tesis) y `scripts/analizar.py` hace la estadística.
+- `asrs/agente/`: el agente de aprendizaje. `perfil.py` y `candidatos.py` son la observación (perfil de SKU y celdas candidatas), `politica.py` es la política que el controlador llama (`PoliticaAgente`, sin torch), `ppo.py` y `dqn.py` son los algoritmos de un solo archivo con la red por candidata. No cambia la simulación. `scripts/experimentos.py` entrena y evalúa (bloques B0 a B4 de la tesis) y `scripts/analizar.py` hace la estadística. `entrenado.py` expone el modelo guardado como la clave `'agente'` de `vector_politicas_asignacion` (fuera del registro de heurísticas y de la configuración por defecto), que es como lo muestra la herramienta visual (`visualizar.py --agente` o la casilla del formulario).
 - `asrs/visualizacion/`: servidor local + `plantilla.html` (Three.js incluido en `vendor/`, sin internet).
 
 ## Reglas del modelo que no son evidentes

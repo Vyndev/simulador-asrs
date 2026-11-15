@@ -24,6 +24,8 @@ if __name__ == "__main__":
     analizador.add_argument("--replicas", type=int, default=3, help="cantidad de réplicas a incluir (por defecto 3)")
     analizador.add_argument("--salida", default="visualizacion.html", help="archivo HTML de salida (un nombre suelto se guarda en salidas/)")
     analizador.add_argument("--config", default="", help="experimento en JSON (ver experimentos/); sin él se usa asrs/config.py")
+    analizador.add_argument("--agente", action="store_true", help="añade el agente entrenado (salidas/modelos/agente_<regla>.pt) a la carrera")
+    analizador.add_argument("--estadistica", type=int, default=0, help="réplicas de la estadística que se incrustan en el archivo autónomo (0 la omite)")
     analizador.add_argument("--abrir", action="store_true", help="abrir el resultado en el navegador")
     argumentos = analizador.parse_args()
 
@@ -32,10 +34,20 @@ if __name__ == "__main__":
         servir(argumentos.puerto, booleano_abrir=not argumentos.sin_abrir)
     else:
         config = cargar_configuracion_archivo(argumentos.config) if argumentos.config else cargar_configuracion()
+        if argumentos.agente and "agente" not in config["vector_politicas_asignacion"]:
+            config["vector_politicas_asignacion"] = tuple(config["vector_politicas_asignacion"]) + ("agente",)
         escalar_semilla = argumentos.semilla if argumentos.semilla is not None else config["escalar_semilla"]
         vector_semillas = [escalar_semilla + escalar_replica for escalar_replica in range(argumentos.replicas)]
 
         diccionario_datos = generar_datos(config, vector_semillas)
+        if argumentos.estadistica > 0:
+            # Las mismas réplicas pareadas de la herramienta interactiva, en paralelo; el resumen queda dentro del archivo
+            import multiprocessing as mp
+            from asrs.simulacion.estadistica import resumir
+            from asrs.simulacion.simulacion import Simulacion
+            with mp.Pool(processes=max(1, min(mp.cpu_count(), argumentos.estadistica))) as bahia:
+                vector_resultados = bahia.map(Simulacion.cargarReplica, [(config, escalar_semilla + i) for i in range(argumentos.estadistica)])
+            diccionario_datos["estadistica"] = resumir(vector_resultados)
         txt_ruta = os.path.abspath(ruta_salida(argumentos.salida))
         escribir_html(diccionario_datos, txt_ruta)
         print(f"Visualización generada: {txt_ruta}")

@@ -560,9 +560,10 @@ const POLITICAS = [
   { clave: 'basada_en_clases', nombre: 'Basada en clases', ayuda: 'Agrupa los SKUs en clases según su demanda; cada clase tiene una zona fija y la clase A queda más cerca del E/S.' },
   { clave: 'full_turnover', nombre: 'Full-turnover', ayuda: 'Cada SKU tiene su propia zona fija, ordenadas por demanda: el SKU más demandado va más cerca.' },
   { clave: 'mas_cercana_es', nombre: 'Más cercana al E/S', ayuda: 'La celda libre más cercana al punto de entrada y salida.' },
-  { clave: 'mas_cercana_grua', nombre: 'Más cercana a la grúa', ayuda: 'La celda libre más cercana a la grúa (al reubicar, a la celda del ítem que se retira).' }
+  { clave: 'mas_cercana_grua', nombre: 'Más cercana a la grúa', ayuda: 'La celda libre más cercana a la grúa (al reubicar, a la celda del ítem que se retira).' },
+  { clave: 'agente', nombre: 'Agente (aprendizaje por refuerzo)', ayuda: 'Red entrenada con PPO: elige entre la celda libre más profunda de cada canal. Usa el modelo evaluado en la tesis y necesita una lista con días.' }
 ];
-const NOMBRES = { Aleatoria: 'Aleatoria', BasadaEnClases: 'Basada en clases', FullTurnover: 'Full-turnover', MasCercanaAlES: 'Más cercana al E/S', MasCercanaALaGrua: 'Más cercana a la grúa' };
+const NOMBRES = { Aleatoria: 'Aleatoria', BasadaEnClases: 'Basada en clases', FullTurnover: 'Full-turnover', MasCercanaAlES: 'Más cercana al E/S', MasCercanaALaGrua: 'Más cercana a la grúa', Agente: 'Agente (RL)' };
 const RECUPERACIONES = [
   { clave: 'fcfs', nombre: 'FCFS estricto', ayuda: 'Sale el ítem más antiguo del SKU aunque tenga otros delante; esos se reubican.' },
   { clave: 'fcfs_accesible', nombre: 'FCFS entre accesibles', ayuda: 'Sale el más antiguo entre los que no tienen nada delante; solo si todos están bloqueados, el más antiguo de todos.' }
@@ -1744,6 +1745,7 @@ const PESTANAS = [
   ] },
   { id: 'demanda', nombre: 'Demanda', desc: 'Qué se pide: productos y lista de tareas', secciones: [
     { titulo: 'Origen de la demanda', especial: 'origen' },
+    { titulo: 'Escenario de la tesis', especial: 'fuente', id: 'seccionFuente' },
     { titulo: 'Archivo subido', especial: 'datos', id: 'seccionDatos' },
     { titulo: 'Productos (SKU)', especial: 'skus', id: 'seccionProductos' },
     { titulo: 'Lista de tareas', especial: 'tareas', id: 'seccionTareas' }
@@ -1920,13 +1922,13 @@ function actualizarVistaPrevia() {
 function actualizarResumen() {
   const v = (clave, i) => { const x = entradas.find(e => e.c.clave === clave && e.c.indice === i); return x ? Number(x.inp.value) : NaN; };
   const f = v('vector_configuracion_estanteria', 0), c = v('vector_configuracion_estanteria', 1), k = v('vector_configuracion_estanteria', 2);
-  const celdas = f * c * k, demanda = demandaDelFormulario(), datos = origenDatos();
-  const skus = datos ? (RESUMEN_DATOS ? RESUMEN_DATOS.skus : null) : (demanda ? demanda.length : null);
-  const tareas = datos ? (RESUMEN_DATOS ? RESUMEN_DATOS.tareas : NaN) : (el('tareasAuto').checked ? Math.round(celdas * 0.1) : Number(el('tareasN').value));
+  const celdas = f * c * k, demanda = demandaDelFormulario(), datos = origenDatos(), fuente = origenFuente();
+  const skus = fuente ? 'hasta 180' : datos ? (RESUMEN_DATOS ? RESUMEN_DATOS.skus : null) : (demanda ? demanda.length : null);
+  const tareas = fuente ? Number(el('tramoTareas').value) : datos ? (RESUMEN_DATOS ? RESUMEN_DATOS.tareas : NaN) : (el('tareasAuto').checked ? Math.round(celdas * 0.1) : Number(el('tareasN').value));
   const politicas = document.querySelectorAll('[data-politica]:checked').length * document.querySelectorAll('[data-recuperacion]:checked').length;
   const fichas = [
     ['Estantería', isFinite(celdas) ? f + '×' + c + '×' + k : '—', isFinite(celdas) && celdas > 6000],
-    ['SKUs', skus === null ? '—' : String(skus), skus !== null && isFinite(f * c) && skus > f * c],
+    ['SKUs', skus === null ? '—' : String(skus), skus !== null && !fuente && isFinite(f * c) && skus > f * c],
     ['Tareas', isFinite(tareas) ? String(tareas) : '—', false],
     ['Políticas', String(politicas), politicas === 0]
   ];
@@ -1947,10 +1949,12 @@ function mostrarPrimerError() {
 // Con datos reales la demanda, los SKUs y las tareas salen del archivo, así que las secciones generadas no se usan
 let RESUMEN_DATOS = null, temporizadorTareas = null;
 function origenDatos() { return el('origenTareas').value === 'datos'; }
+function origenFuente() { return el('origenTareas').value === 'fuente'; }
+function ponerCampo(clave, valor) { const x = entradas.find(e => e.c.clave === clave && e.c.indice === null); if (x) { x.inp.value = Math.round(valor * (x.c.factor || 1) * 1e6) / 1e6; x.inp.classList.remove('invalido'); } }
 function actualizarOrigen() {
-  const datos = origenDatos();
-  el('seccionDatos').hidden = !datos; el('seccionProductos').hidden = datos; el('seccionTareas').hidden = datos;
-  el('notaOrigen').textContent = datos ? 'Subir archivo: la cantidad de SKUs, la demanda, la cantidad de tareas y la mezcla de operaciones salen del archivo. Todas las réplicas usan la misma lista; solo cambia el llenado inicial.' : 'Simulada: la lista se genera al azar según la demanda de cada SKU y el porcentaje de almacenar.';
+  const datos = origenDatos(), fuente = origenFuente();
+  el('seccionDatos').hidden = !datos; el('seccionProductos').hidden = datos || fuente; el('seccionTareas').hidden = datos || fuente; el('seccionFuente').hidden = !fuente;
+  el('notaOrigen').textContent = fuente ? 'Escenario de la tesis: la demanda sale de una de las tres fuentes del capítulo 8, con su nivel de variabilidad, y los almacenamientos de la reposición por lotes.' : datos ? 'Subir archivo: la cantidad de SKUs, la demanda, la cantidad de tareas y la mezcla de operaciones salen del archivo. Todas las réplicas usan la misma lista; solo cambia el llenado inicial.' : 'Simulada: la lista se genera al azar según la demanda de cada SKU y el porcentaje de almacenar.';
   explicarPerfil(demandaDelFormulario());
   if (datos) validarTareas(); else { RESUMEN_DATOS = null; actualizarResumen(); }
 }
@@ -2004,8 +2008,15 @@ function construirFormulario() {
           '<div class="grafico-demanda" id="graficoDemanda"></div><p class="nota" id="resumenDemanda"></p>';
       } else if (s.especial === 'origen') {
         cuerpo.innerHTML = '<label class="bloque"><small>Tipo de demanda</small><select id="origenTareas">' +
-          '<option value="generada">Simulada</option><option value="datos">Subir archivo</option></select></label>' +
+          '<option value="generada">Simulada</option><option value="fuente">Escenario de la tesis</option><option value="datos">Subir archivo</option></select></label>' +
           '<p class="nota" id="notaOrigen"></p>';
+      } else if (s.especial === 'fuente') {
+        cuerpo.innerHTML = '<p class="nota">Los 27 escenarios del diseño experimental: una fuente de demanda, un nivel de variabilidad y un factor de llenado. Cada réplica trata la fuente con su semilla.</p>' +
+          '<div class="trio-campos dos"><label><small>Fuente de demanda</small><select id="fuenteDemanda"><option value="ecommerce">Comercio electrónico</option><option value="calzado">Calzado</option><option value="inventario_sintetico">Caso sintético</option></select></label>' +
+          '<label title="Dispersión de la mezcla diaria de SKU alrededor de su tendencia"><small>Variabilidad</small><select id="variabilidadDemanda"><option value="baja">Baja</option><option value="real">Real</option><option value="alta">Alta</option></select></label></div>' +
+          '<div class="trio-campos dos"><label title="Cambia la ocupación inicial de la tarjeta Almacén"><small>Factor de llenado</small><select id="llenadoTesis"><option value="0.5">0,50</option><option value="0.7">0,70</option><option value="0.85">0,85</option></select></label>' +
+          '<label title="Tareas de operación que se ejecutan desde el inicio de la lista de un año. La carrera anima las primeras 2 000 y la estadística usa todo el tramo"><small>Tramo de tareas</small><input type="number" id="tramoTareas" min="1" max="525600" step="1"></label></div>' +
+          '<p class="nota">Un año completo son unas 525 600 tareas y tarda minutos por política. Los bloques B0, B1 y B3 de la tesis usan 90 días (129 600 tareas, unos 2 minutos por réplica) y el B4, tramos de 20 000. En tramos cortos la ventaja del agente es menor y más variable.</p>';
       } else if (s.especial === 'datos') {
         cuerpo.innerHTML = '<p class="nota">Un archivo con una tarea por fila, en orden, con dos columnas: SKU y Task. La tarea es A (almacenar) o R (recuperar); también se aceptan almacenar y recuperar, entrada y salida, o 0 y 1. Admite coma, punto y coma o tabulación, con o sin encabezado.</p>' +
           '<div class="botones-fila"><button type="button" id="btnArchivoTareas"><svg viewBox="0 0 24 24"><path d="M12 15V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>Elegir archivo…</button><button type="button" id="btnEjemploTareas">Descargar ejemplo</button>' +
@@ -2048,6 +2059,8 @@ function construirFormulario() {
     });
   });
   el('origenTareas').onchange = actualizarOrigen;
+  el('llenadoTesis').onchange = () => { ponerCampo('escalar_nivel_ocupacion', Number(el('llenadoTesis').value)); actualizarResumen(); };
+  el('tramoTareas').addEventListener('input', actualizarResumen);
   el('perfilInventario').onchange = actualizarVistaPrevia;
   el('btnArchivoTareas').onclick = () => el('archivoTareas').click();
   el('archivoTareas').onchange = ev => {
@@ -2095,6 +2108,9 @@ function ponerFormulario(cfg) {
   document.querySelectorAll('[data-politica]').forEach(c => { c.checked = (cfg.vector_politicas_asignacion || []).includes(c.dataset.politica); });
   document.querySelectorAll('[data-recuperacion]').forEach(c => { c.checked = (cfg.vector_politicas_recuperacion || ['fcfs']).includes(c.dataset.recuperacion); });
   el('perfilInventario').value = cfg.texto_perfil_inventario || 'eoq';
+  el('fuenteDemanda').value = cfg.texto_fuente_demanda || 'ecommerce'; el('variabilidadDemanda').value = ['baja', 'real', 'alta'].includes(cfg.texto_variabilidad) ? cfg.texto_variabilidad : 'real';
+  el('tramoTareas').value = cfg.escalar_tareas_tramo || 129600;
+  if (['0.5', '0.7', '0.85'].includes(String(cfg.escalar_nivel_ocupacion))) el('llenadoTesis').value = String(cfg.escalar_nivel_ocupacion);
   el('origenTareas').value = cfg.texto_origen_tareas || 'generada'; el('textoTareas').value = cfg.texto_tareas_csv || ''; el('pctHistorial').value = cfg.escalar_porcentaje_historial || 100;
   el('criterioClases').value = cfg.texto_criterio_clases || 'iguales'; el('nClases').value = cfg.escalar_numero_clases || 3;
   dibujarClases(); actualizarClasesActivas(); actualizarOrigen(); actualizarResumen(); dibujarEsquemaRack();
@@ -2112,6 +2128,21 @@ function leerFormulario() {
   cfg.escalar_replicas_animadas = 1;
   cfg.texto_perfil_inventario = el('perfilInventario').value;
   cfg.texto_origen_tareas = el('origenTareas').value; cfg.texto_tareas_csv = el('textoTareas').value; cfg.escalar_porcentaje_historial = Number(el('pctHistorial').value);
+  // Las políticas elegidas valen para cualquier origen de la demanda
+  cfg.vector_politicas_asignacion = Array.from(document.querySelectorAll('[data-politica]:checked')).map(c => c.dataset.politica);
+  cfg.vector_politicas_recuperacion = Array.from(document.querySelectorAll('[data-recuperacion]:checked')).map(c => c.dataset.recuperacion);
+  if (!cfg.vector_politicas_recuperacion.length) primerError = primerError || 'Recuperación: elige al menos una.';
+  cfg.texto_variabilidad = 'ninguna'; cfg.escalar_tareas_tramo = 0;
+  if (origenFuente()) {
+    // Escenario de la tesis: la demanda, los SKU y las tareas salen de la fuente
+    cfg.texto_fuente_demanda = el('fuenteDemanda').value; cfg.texto_variabilidad = el('variabilidadDemanda').value; cfg.texto_tareas_csv = '';
+    cfg.escalar_tareas_tramo = Number(el('tramoTareas').value);
+    if (!(cfg.escalar_tareas_tramo >= 1 && Number.isInteger(cfg.escalar_tareas_tramo))) { el('tramoTareas').classList.add('invalido'); primerError = primerError || 'Tramo de tareas: debe ser un entero mayor que cero.'; }
+    asignarClases(cfg);
+    delete cfg.escalar_largo_secuencia;
+    if (primerError) { mostrarPrimerError(); throw new Error(primerError); }
+    return cfg;
+  }
   if (origenDatos()) {
     // Con datos reales los campos de la demanda generada no se usan y no deben bloquear la simulación
     if (!cfg.texto_tareas_csv.trim()) { el('textoTareas').classList.add('invalido'); primerError = primerError || 'Datos reales: elige un archivo o pega las filas.'; }
@@ -2138,9 +2169,6 @@ function leerFormulario() {
   if (el('pctAlmacenar').value === '' || !isFinite(pct) || pct < 0 || pct > 100) { el('pctAlmacenar').classList.add('invalido'); primerError = primerError || '% almacenar: debe estar entre 0 y 100.'; }
   cfg.vector_prob_acum_AR = [pct / 100, 1];
   if (el('tareasAuto').checked) delete cfg.escalar_largo_secuencia; else cfg.escalar_largo_secuencia = Number(el('tareasN').value);
-  cfg.vector_politicas_asignacion = Array.from(document.querySelectorAll('[data-politica]:checked')).map(c => c.dataset.politica);
-  cfg.vector_politicas_recuperacion = Array.from(document.querySelectorAll('[data-recuperacion]:checked')).map(c => c.dataset.recuperacion);
-  if (!cfg.vector_politicas_recuperacion.length) primerError = primerError || 'Recuperación: elige al menos una.';
   if (primerError) { mostrarPrimerError(); throw new Error(primerError); }
   return cfg;
 }
@@ -2322,7 +2350,7 @@ async function iniciar() {
     // archivo autónomo: solo reproduce los datos incrustados, sin escenario que editar
     estadoSistema('listo', 'Archivo autónomo');
     HAY_SIMULACION = true; el('pasos').style.display = ''; el('pasos').querySelector('[data-vista="escenario"]').hidden = true; habilitarPasos();
-    cargarDatos(DATOS_INICIALES); actualizarSubpasos(); irA('carrera');
+    cargarDatos(DATOS_INICIALES); if (DATOS_INICIALES.estadistica) mostrarEstadistica(DATOS_INICIALES.estadistica); actualizarSubpasos(); irA('carrera');
   } else {
     el('vistaEscenario').hidden = true; el('vistaCarrera').hidden = false;
     escenaVacia('Esta página necesita el servidor local. Ejecuta <code>python visualizar.py --servir</code>.');

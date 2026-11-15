@@ -14,6 +14,13 @@ Plantilla para añadir una entrada nueva (las más recientes arriba):
 - **Dónde está en el código:** archivo o sección del README.
 ```
 
+## 2026-11-14 · Las tareas sin ejecutar con φ = 0,85 se reportan y no se cambia el suministro
+- **Contexto:** la reposición por lotes no revisa la capacidad de la estantería. Con φ = 0,85 el inventario que pide la lista supera por momentos las 720 celdas: el almacenamiento que no encuentra celda libre se descarta y la recuperación posterior de esa unidad se omite. Los capítulos 7, 8 y 10 decían que ningún almacenamiento se descartaba. En los CSV queda sin ejecutar el 0,77 % de las tareas en B0 y B1, el 1,27 % en B2 (hasta 3,48 %), el 0,42 % en B3 con φ = 0,85 (nada con 0,50 y 0,70) y el 0,14 % en B4.
+- **Decisión:** se corrige el texto de la tesis y se reporta la fracción por bloque (sección «Tareas no Ejecutadas» del capítulo 11). El modelo de suministro y los resultados no cambian.
+- **Alternativas descartadas:** aplazar el lote cuando la estantería está llena. Elimina el problema, pero obliga a reentrenar los agentes y repetir los cinco bloques (unas 76 h de CPU), y los datos indican que la conclusión no depende de esto. Queda como extensión.
+- **Efecto en los resultados:** ninguno. Los métodos de una réplica ejecutan las mismas tareas (misma cantidad en todas las corridas, y las mismas tareas una por una en dos réplicas del escenario base con el agente y tres heurísticas). La ventaja del agente es mayor donde se ejecuta todo (φ = 0,50 y 0,70), y en B2 la correlación entre tareas sin ejecutar y ventaja es negativa (−0,55 y −0,54).
+- **Dónde está en el código:** `asrs/control/controlador_grua.py` (descarte del almacenamiento y omisión de la recuperación), columnas `operaciones` y `tareas` de `experimentos/resultados/*.csv`.
+
 ## 2026-11-14 · La tesis reporta al agente frente a las heurísticas de la literatura
 - **Contexto:** el bloque B2 incluía `cercana_sin_regla` (la candidata más cercana, sin la regla de minimización de varianza y sin aprendizaje) como referencia junto al agente, y los capítulos 11 a 13 repartían la ventaja entre el conjunto de candidatas y el aprendizaje.
 - **Decisión:** las heurísticas se analizan como las describe la literatura, con la regla de minimización de varianza, y la mejora del agente se reporta frente a la mejor de ellas. `cercana_sin_regla` no proviene de la literatura y sale de las tablas, la figura y la prosa de la tesis.

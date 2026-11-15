@@ -229,5 +229,34 @@ class PruebasCandidatas(unittest.TestCase):
         self.assertEqual(matriz_caracteristicas.shape[0], 0)
 
 
+class PruebasAgenteEntrenado(unittest.TestCase):
+    # El agente entrenado como política de la simulación (clave 'agente'), la que usa la herramienta visual
+
+    def test_la_configuracion_acepta_la_clave_agente(self):
+        from asrs.config import config_a_json, config_desde_json
+        datos = config_a_json(cargar_configuracion())
+        datos["vector_politicas_asignacion"] = ["mas_cercana_grua", "agente"]
+        self.assertEqual(config_desde_json(datos)["vector_politicas_asignacion"], ("mas_cercana_grua", "agente"))
+
+    def test_sin_modelo_el_error_dice_como_entrenarlo(self):
+        from asrs.agente import entrenado
+        with self.assertRaisesRegex(ValueError, "no existe el modelo"):
+            entrenado._decisor(os.path.join("no", "existe", "agente.pt"))
+
+    def test_ejecuta_las_mismas_operaciones_que_una_heuristica(self):
+        from asrs.agente.entrenado import ruta_modelo
+        if not os.path.isfile(ruta_modelo("fcfs")):
+            self.skipTest("no hay modelo entrenado en salidas/modelos")
+        config = cargar_configuracion()
+        config["escalar_largo_secuencia"] = 72
+        simulacion = Simulacion(config)
+        SA, S = simulacion.generarSecuencias(config["escalar_semilla"])
+        vector_agente = simulacion.ejecutarEscenario("agente", SA, S)
+        vector_heuristica = simulacion.ejecutarEscenario("mas_cercana_grua", SA, S)
+        self.assertEqual(vector_agente[0], "Agente")
+        # Cantidad de almacenamientos y de recuperaciones: el agente no descarta tareas
+        self.assertEqual((vector_agente[2], vector_agente[5]), (vector_heuristica[2], vector_heuristica[5]))
+
+
 if __name__ == "__main__":
     unittest.main()

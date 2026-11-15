@@ -148,6 +148,7 @@ def cargar_configuracion():
         "texto_fuente_demanda": "", # Con origen 'fuente': 'ecommerce', 'calzado' o 'inventario_sintetico'. Cada réplica muestrea el surtido y rota el punto de inicio con su semilla
         "texto_carpeta_datos": "", # Con origen 'fuente': carpeta con las fuentes (cada una con crudo/); vacío es ../tesis/datos
         "texto_variabilidad": "ninguna", # Nivel de variabilidad de la Dirichlet (sección 8.2.4) para una demanda con días: 'ninguna' (la secuencia tratada tal cual), 'baja' (ω̂/2), 'real' (ω̂) o 'alta' ((1 + ω̂)/2)
+        "escalar_tareas_tramo": 0, # Con una lista real (origen 'datos' o 'fuente'), cuántas tareas de operación se ejecutan desde el inicio de la lista; 0 es la lista completa. La herramienta visual lo usa para mostrar un tramo de un escenario de la tesis
         "escalar_omega_fuente": None, # ω̂ de la fuente; None lo estima una vez por fuente (ec. 8.8) sobre su secuencia tratada y escalada con la semilla 0 sin rotar, o sobre el CSV
         "escalar_porcentaje_historial": 100 * DIAS_HISTORIAL / (DIAS_HORIZONTE + DIAS_HISTORIAL), # Con datos reales sin días, porcentaje inicial de la lista que sirve de historial (llenado y clases) y no se evalúa: 30 días de 395 (7,59 %), como el calentamiento y la ventana de popularidad; las políticas no ven demanda posterior al momento actual
         "escalar_largo_secuencia": 1,  # Valor inicial, se ajustará en la inicialización
@@ -306,6 +307,7 @@ def config_desde_json(diccionario):
         raise ValueError(f"Variabilidad: debe ser {', '.join(repr(n) for n in NIVELES_VARIABILIDAD)}.")
     config["texto_variabilidad"] = datos["texto_variabilidad"]
     config["escalar_omega_fuente"] = None if datos["escalar_omega_fuente"] in (None, "") else _numero(datos["escalar_omega_fuente"], "ω de la fuente", minimo=0, maximo=1)
+    config["escalar_tareas_tramo"] = _numero(datos["escalar_tareas_tramo"], "Tramo de tareas", entero=True, minimo=0, maximo=LIMITE_TAREAS)
     if origen == "fuente" and not config["texto_fuente_demanda"]:
         raise ValueError("Fuente de demanda: con origen 'fuente' indica 'texto_fuente_demanda'.")
     config["escalar_porcentaje_historial"] = _numero(datos["escalar_porcentaje_historial"], "Historial para planificar", minimo=0, minimo_estricto=True, maximo=100)
@@ -375,8 +377,9 @@ def config_desde_json(diccionario):
     if not isinstance(politicas, (list, tuple)) or not politicas:
         raise ValueError("Políticas: elige al menos una.")
     for txt_politica in politicas:
-        if txt_politica not in POLITICAS_ASIGNACION:
-            raise ValueError(f"Políticas: '{txt_politica}' no existe. Disponibles: {', '.join(POLITICAS_ASIGNACION)}.")
+        # 'agente' es el agente entrenado (asrs/agente/entrenado.py), que no está en el registro de heurísticas
+        if txt_politica not in POLITICAS_ASIGNACION and txt_politica != 'agente':
+            raise ValueError(f"Políticas: '{txt_politica}' no existe. Disponibles: {', '.join(POLITICAS_ASIGNACION)}, agente.")
     if len(set(politicas)) != len(politicas):
         raise ValueError("Políticas: hay políticas repetidas.")
     config["vector_politicas_asignacion"] = tuple(politicas)

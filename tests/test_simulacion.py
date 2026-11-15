@@ -135,6 +135,18 @@ class PruebasConfiguracion(unittest.TestCase):
             self.assertEqual(config["escalar_techo_ocupacion"], 1.0)
         self.assertEqual(config_desde_json({"escalar_nivel_ocupacion": 0.9})["escalar_techo_ocupacion"], 0.95)
 
+    def test_el_tramo_corta_la_lista_real_de_operacion(self):
+        # Con un tramo, la operación son las primeras tareas de la lista real; con 0 es la lista completa
+        from asrs.config import config_a_json, config_desde_json
+        datos = config_a_json(cargar_configuracion())
+        datos.update(texto_origen_tareas="datos", texto_tareas_csv=test_generacion.PruebasDatosReales.CSV)
+        simulacion = Simulacion(config_desde_json(datos))
+        _, S = simulacion.generarSecuencias()
+        self.assertGreater(len(S), 2)
+        simulacion_tramo = Simulacion(config_desde_json({**datos, "escalar_tareas_tramo": 2}))
+        _, S_tramo = simulacion_tramo.generarSecuencias()
+        self.assertEqual(S_tramo, S[:2])
+
     def test_techo_de_ocupacion_no_aplica_con_datos_reales(self):
         from asrs.config import config_a_json, config_desde_json
         datos = config_a_json(cargar_configuracion())

@@ -133,6 +133,21 @@ Opciones: `--puerto N` (por defecto 8765) y `--sin-abrir` (no abre el navegador)
 
 **Archivo autónomo.** Sin `--servir`, `python scripts/visualizar.py --abrir` genera `salidas/visualizacion.html`, que reproduce la carrera con la configuración de `asrs/config.py` y no necesita servidor (opciones `--replicas`, `--semilla`, `--salida`).
 
+**Agente en la carrera.** El agente entrenado es una política más de la herramienta: en el formulario se marca «Agente (aprendizaje por refuerzo)» junto a las heurísticas, y en el archivo autónomo se añade con `--agente`. Usa el modelo de `salidas/modelos/agente_<regla de recuperación>.pt` (el que deja `scripts/experimentos.py entrenar`) o, si no existe, el evaluado en la tesis, versionado en `experimentos/modelos/`. Necesita el extra `[rl]` y una lista de tareas con días. Entra también en la estadística, con las mismas réplicas pareadas que las heurísticas. No forma parte de la configuración por defecto.
+
+**Escenarios de la tesis.** En el formulario, el tipo de demanda «Escenario de la tesis» elige una de las tres fuentes del capítulo 8, el nivel de variabilidad y el factor de llenado (los 27 escenarios del diseño experimental), y el «tramo de tareas» fija cuántas tareas de la lista de un año se ejecutan (`escalar_tareas_tramo`, 0 es la lista completa). En tramos cortos la ventaja del agente es menor y más variable que en el año completo.
+
+**Varios equipos.** `scripts/cluster.py` reparte la evaluación de un bloque entre los equipos de una red. En uno se lanza el coordinador, con los mismos argumentos que `experimentos.py evaluar`, e imprime el comando para los demás:
+
+```bash
+python scripts/cluster.py coordinador --bloque b2 --metodos heuristicas agente=experimentos/modelos/agente_{rec}.pt
+python scripts/cluster.py trabajador --coordinador http://IP:8770 --clave CLAVE      # en cada equipo extra
+```
+
+El coordinador también trabaja con sus núcleos (`--procesos-locales`) y es el único que escribe el CSV. Cada trabajador pide una réplica y envía una fila por corrida; si deja de dar señales 90 s, su réplica vuelve a la cola y solo se repiten las corridas que no llegaron. Cada equipo necesita el repositorio con el mismo código, los modelos de `experimentos/modelos/` y las fuentes de `tesis/datos`: el coordinador compara una huella de los tres y rechaza al que difiera. La clave evita conexiones ajenas, pero el tráfico va sin cifrar, así que es para una red de confianza. El entrenamiento no se reparte: es un proceso secuencial de un solo núcleo.
+
+**Archivo para presentar.** `python scripts/visualizar.py --config experimentos/escenario_base_tesis.json --replicas 1 --estadistica 10 --salida sustentacion.html --abrir` genera un archivo autónomo con la carrera y la estadística de 10 réplicas incrustada, que se abre sin servidor ni modelos.
+
 Pruebas:
 
 ```bash

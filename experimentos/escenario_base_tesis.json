@@ -1,0 +1,10 @@
+{
+  "texto_origen_tareas": "fuente",
+  "texto_fuente_demanda": "ecommerce",
+  "texto_variabilidad": "real",
+  "escalar_nivel_ocupacion": 0.85,
+  "escalar_tareas_tramo": 129600,
+  "escalar_semilla": 100001,
+  "vector_politicas_asignacion": ["mas_cercana_grua", "agente"],
+  "vector_politicas_recuperacion": ["fcfs"]
+}

@@ -86,6 +86,9 @@ class Simulacion:
                 SA = [(0, escalar_sku + 1) for escalar_sku, escalar_unidades in enumerate(cfg["vector_inventario_inicial"]) for _ in range(escalar_unidades)]
                 rnd.shuffle(SA)
             S = [(int(escalar_actividad), int(escalar_sku)) for escalar_actividad, escalar_sku in cfg["secuencia_real"]]
+            if cfg.get("escalar_tareas_tramo"):
+                # Tramo inicial de la lista: el escenario se arma con la lista completa y la operación se corta aquí
+                S = S[:int(cfg["escalar_tareas_tramo"])]
             # Con días, el escenario lleva la popularidad móvil de cada día, el día de cada tarea y el registro de la demanda pasada
             self.escenario_demanda = escenario_datos_reales(cfg, SA)
             return SA, S
@@ -123,7 +126,12 @@ class Simulacion:
         Item.escalar_contador_global_generacion = 0
 
         E, G, P = self.crearInstancias()
-        instancia_politica = crear_politica(txt_clave_politica, E, G, P, self.configPolitica())
+        if txt_clave_politica == 'agente':
+            # El agente entrenado no está en el registro de heurísticas: su modelo depende de la regla de recuperación
+            from asrs.agente.entrenado import crear_politica_agente
+            instancia_politica = crear_politica_agente(E, G, P, self.configPolitica(), txt_clave_recuperacion)
+        else:
+            instancia_politica = crear_politica(txt_clave_politica, E, G, P, self.configPolitica())
         instancia_politica_recuperacion = crear_politica_recuperacion(txt_clave_recuperacion)
 
         # Se ejecuta la secuencia de llenado al nivel de ocupación fijado
