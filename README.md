@@ -1,6 +1,6 @@
 # Simulador ASRS
 
-> **Anexo de tesis. © 2025-2026 Kevin Sneider Vera Gavis. Todos los derechos reservados.**
+> **Anexo de tesis. © 2025-2026 Kevin Sneider Vera Galvis. Todos los derechos reservados.**
 > Código de la tesis de Maestría en Ingeniería Industrial (UIS). Se publica solo para consulta y verificación de resultados: no se permite copiarlo, modificarlo ni reutilizarlo sin autorización escrita del autor. Ver [LICENSE](LICENSE) y [CITATION.cff](CITATION.cff).
 
 Simulación de un sistema automatizado de almacenamiento y recuperación (ASRS) con una grúa, una estantería de celdas con canales de varias capas y un punto de entrada/salida (E/S). Compara **políticas de asignación de almacenamiento** sobre múltiples réplicas reproducibles.
