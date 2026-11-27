@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Si usa o menciona este trabajo, cítelo así. Uso del código sujeto a LICENSE (todos los derechos reservados)."
+title: "Simulador ASRS: asignación de almacenamiento con aprendizaje por refuerzo en AS/RS de doble profundidad"
+authors:
+  - family-names: "Vera Gavis"
+    given-names: "Kevin Sneider"
+    affiliation: "Universidad Industrial de Santander"
+type: software
+license-url: "https://github.com/Vyndev/simulador-asrs/blob/main/LICENSE"
+repository-code: "https://github.com/Vyndev/simulador-asrs"
