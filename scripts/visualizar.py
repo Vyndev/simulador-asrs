@@ -23,7 +23,7 @@ if __name__ == "__main__":
     analizador.add_argument("--semilla", type=int, default=None, help="semilla de la primera réplica (por defecto la de la configuración)")
     analizador.add_argument("--replicas", type=int, default=3, help="cantidad de réplicas a incluir (por defecto 3)")
     analizador.add_argument("--salida", default="visualizacion.html", help="archivo HTML de salida (un nombre suelto se guarda en salidas/)")
-    analizador.add_argument("--config", default="", help="experimento en JSON (ver experimentos/); sin él se usa asrs/config.py")
+    analizador.add_argument("--config", default="", help="experimento en JSON (ver experimentos/); sin él se usa asrs/config.py. Con --servir, son los valores iniciales del formulario")
     analizador.add_argument("--agente", action="store_true", help="añade el agente entrenado (salidas/modelos/agente_<regla>.pt) a la carrera")
     analizador.add_argument("--estadistica", type=int, default=0, help="réplicas de la estadística que se incrustan en el archivo autónomo (0 la omite)")
     analizador.add_argument("--abrir", action="store_true", help="abrir el resultado en el navegador")
@@ -31,7 +31,17 @@ if __name__ == "__main__":
 
     if argumentos.servir:
         from asrs.visualizacion.servidor import servir
-        servir(argumentos.puerto, booleano_abrir=not argumentos.sin_abrir)
+        config_inicial = None
+        if argumentos.config or argumentos.agente:
+            # El formulario arranca con el experimento dado (y el agente en la carrera, con --agente)
+            config_inicial = cargar_configuracion_archivo(argumentos.config) if argumentos.config else cargar_configuracion()
+            if argumentos.agente and "agente" not in config_inicial["vector_politicas_asignacion"]:
+                config_inicial["vector_politicas_asignacion"] = tuple(config_inicial["vector_politicas_asignacion"]) + ("agente",)
+            if argumentos.semilla is not None:
+                config_inicial["escalar_semilla"] = argumentos.semilla
+            if argumentos.estadistica > 0:
+                config_inicial["escalar_cantidad_replicas"] = argumentos.estadistica
+        servir(argumentos.puerto, booleano_abrir=not argumentos.sin_abrir, config_inicial=config_inicial)
     else:
         config = cargar_configuracion_archivo(argumentos.config) if argumentos.config else cargar_configuracion()
         if argumentos.agente and "agente" not in config["vector_politicas_asignacion"]:

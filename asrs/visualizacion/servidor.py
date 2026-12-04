@@ -118,9 +118,15 @@ class Estado:
             return next((t for t in self.trabajos.values() if t.estado in ('en_cola', 'ejecutando')), None)
 
 
+CONFIG_INICIAL = None  # configuración con que arranca el formulario si se da --config o --agente (ver `servir`)
+
+
 def configuracion_por_defecto():
-    # Valores iniciales del formulario: la configuración del proyecto con una lista de tareas corta (el 10 % de las celdas) y una estadística
-    # corta para que la primera ejecución sea ágil: la instancia completa evalúa un año (525 600 tareas) por corrida y tarda minutos por política
+    # Valores iniciales del formulario: los del experimento dado al lanzar la herramienta, si lo hay, o la configuración del proyecto con
+    # una lista de tareas corta (el 10 % de las celdas) y una estadística corta para que la primera ejecución sea ágil: la instancia completa
+    # evalúa un año (525 600 tareas) por corrida y tarda minutos por política
+    if CONFIG_INICIAL is not None:
+        return config_a_json(CONFIG_INICIAL)
     config = cargar_configuracion()
     config["escalar_largo_secuencia"] = round(float(np.prod(config["vector_configuracion_estanteria"])) * 0.1)
     config["escalar_cantidad_replicas"] = 20
@@ -232,7 +238,9 @@ def crear_servidor(escalar_puerto=8765):
     return servidor
 
 
-def servir(escalar_puerto=8765, booleano_abrir=True):
+def servir(escalar_puerto=8765, booleano_abrir=True, config_inicial=None):
+    global CONFIG_INICIAL
+    CONFIG_INICIAL = config_inicial
     try:
         servidor = crear_servidor(escalar_puerto)
     except OSError:
