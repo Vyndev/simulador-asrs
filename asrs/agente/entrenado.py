@@ -29,11 +29,9 @@ def _decisor(txt_ruta):
             import torch
         except ImportError:
             raise ValueError("Agente: falta torch para leer el modelo. Instálalo con 'pip install -e .[rl]'.")
-        from asrs.agente.ppo import RedCandidatas, decisor
+        from asrs.agente.ppo import decisor, red_desde_archivo
         torch.set_num_threads(1)
-        red = RedCandidatas()
-        red.load_state_dict(torch.load(txt_ruta))
-        _decisores[txt_ruta] = decisor(red)
+        _decisores[txt_ruta] = decisor(red_desde_archivo(txt_ruta))
     return _decisores[txt_ruta]
 
 

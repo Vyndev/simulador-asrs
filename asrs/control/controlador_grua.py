@@ -49,6 +49,17 @@ class ControladorGrua:
 
         return vector_lista_indices_obstruyen
 
+    def _etiquetar(self, instancia_item):
+        # Guarda en el ítem la decisión de la política que acaba de ubicarlo (None si la política no las numera)
+        instancia_item.escalar_decision = self.instancia_politica_asignacion.escalar_ultima_decision
+
+    def _cobrar(self, instancia_item_o_decision, escalar_tiempo):
+        # Avisa a la política el tiempo que causó un ítem, para la decisión que lo ubicó. No cambia la simulación
+        escalar_decision = getattr(instancia_item_o_decision, 'escalar_decision', instancia_item_o_decision)
+        if escalar_decision is not None and escalar_tiempo:
+            self.escalar_cobrado = getattr(self, 'escalar_cobrado', 0.0) + escalar_tiempo
+            self.instancia_politica_asignacion.cobrar(escalar_decision, escalar_tiempo)
+
     def devolverItemsDesdePuntoES(self):
         # Retorna a la estantería los ítems que reposan temporalmente en el puntoES, el último en llegar es el primero en volver
         instancia_grua = self.instancia_grua
@@ -67,6 +78,7 @@ class ControladorGrua:
             if not len(vector_indice_retorno):
                 # No hay ninguna celda accesible, el ítem permanece en el puntoES
                 break
+            self._etiquetar(instancia_item_retornar)
 
             escalar_tiempo += instancia_grua.irAPuntoES(instancia_puntoES)
             escalar_tiempo += instancia_grua.cargarItemPuntoES()
@@ -105,6 +117,9 @@ class ControladorGrua:
             # Se consulta el ítem que obstruye y de qué SKU es
             instancia_item_bloquea = instancia_estanteria.matriz_contenedor_items[vector_indice_obstruye]
             escalar_sku = instancia_item_bloquea.escalar_sku
+            escalar_decision_previa = instancia_item_bloquea.escalar_decision
+            escalar_regulares_antes = escalar_tiempo_total_reubicaciones_regulares
+            escalar_predeterminadas_antes = escalar_tiempo_total_reubicaciones_predeterminadas
 
             # Se busca la mejor celda libre, accesible, de la zona del SKU y fuera del canal objetivo
             vector_indice_reubicacion = self.instancia_politica_asignacion.asignar(escalar_sku, matriz_extra = matriz_no_estatico,
@@ -127,6 +142,10 @@ class ControladorGrua:
                 escalar_tiempo_total_reubicaciones_regulares += instancia_grua.soltarItemEnEstanteria(vector_indice_reubicacion)
                 escalar_tiempo_total_reubicaciones_regulares += instancia_grua.volverAplano()
 
+                # La reubicación la causó la decisión que dejó el ítem adelante; la nueva celda es otra decisión
+                self._cobrar(escalar_decision_previa, escalar_tiempo_total_reubicaciones_regulares - escalar_regulares_antes)
+                self._etiquetar(instancia_item_bloquea)
+
             else:  # Ejecutar reubicacion predeterminada
 
                 # Se activa la bandera indicando que se realizo reubicación predeterminada
@@ -146,6 +165,7 @@ class ControladorGrua:
                 escalar_tiempo_total_reubicaciones_predeterminadas += instancia_grua.irAPuntoES(instancia_puntoES)
                 escalar_tiempo_total_reubicaciones_predeterminadas += instancia_grua.soltarItemEnPuntoES()
                 escalar_tiempo_total_reubicaciones_predeterminadas += instancia_grua.volverAplano()
+                self._cobrar(escalar_decision_previa, escalar_tiempo_total_reubicaciones_predeterminadas - escalar_predeterminadas_antes)
 
                 # La grúa quedo fuera de la estantería entonces se desactiva la bandera
                 booleano_irAEstanteria = False
@@ -244,6 +264,9 @@ class ControladorGrua:
         escalar_tiempo_total_reubicaciones_regulares_recuperacion = 0
         escalar_tiempo_total_reubicaciones_predeterminadas_recuperacion = 0
 
+        # El ítem que se recupera, para cobrar su recuperación a la decisión que lo ubicó
+        instancia_item_objetivo = instancia_estanteria.matriz_contenedor_items[vector_indice_recuperacion]
+
         # Se listan obstrupciones sobre la celda objetivo
         vector_lista_indices_obstruyen = self.listarObstrucciones(vector_indice_recuperacion)
 
@@ -290,6 +313,7 @@ class ControladorGrua:
 
         # Finalizda la actividad de recuperación se da la orden a la grúa de que regrese a reposo
         escalar_tiempo_recuperacion += instancia_grua.volverAReposo()
+        self._cobrar(instancia_item_objetivo, escalar_tiempo_recuperacion)
 
         # Se registran las métricas en el caso de que los eventos relacionadas se hayan ejecutado
         self.instancia_metricas.registrarRecuperacion(escalar_tiempo_recuperacion)
@@ -315,6 +339,7 @@ class ControladorGrua:
 
         # Se recorre la secuencia de operaciones, operación por operación
         for escalar_indice_tarea, vector_operacion in enumerate(vector_secuencia_operaciones):
+            self.instancia_politica_asignacion.escalar_tarea = escalar_indice_tarea  # EXPERIMENTO: lo usa el oráculo del agente
 
             # Si hay escenario, la política se entera cuando empieza cada día (antes de la primera tarea y en cada cambio de día)
             if self.vector_dia_de_tarea is not None and self.vector_dia_de_tarea[escalar_indice_tarea] != escalar_dia_actual:
@@ -339,9 +364,13 @@ class ControladorGrua:
                     # En caso verdadero, entonces realizar el almacenamiento del ítem en la posición establecida
                     self.instancia_grua.registrarEvento('T', escalar_actividad, escalar_sku, 1)
                     instancia_item_nuevo = Item(escalar_sku)
+                    self._etiquetar(instancia_item_nuevo)
                     self.instancia_puntoES.matriz_contenedor_temporal_items.append(instancia_item_nuevo)
                     self.instancia_grua.registrarEvento('A', escalar_sku)
+                    escalar_reloj_antes, escalar_cobrado_antes = self.instancia_grua.escalar_reloj, getattr(self, 'escalar_cobrado', 0.0)
                     self.almacenar(vector_indice_almacenamiento)
+                    # EXPERIMENTO E4: el almacenamiento se cobra a la decisión que eligió la celda
+                    self._cobrar(instancia_item_nuevo, self.instancia_grua.escalar_reloj - escalar_reloj_antes - (getattr(self, 'escalar_cobrado', 0.0) - escalar_cobrado_antes))
                 else:
                     self.instancia_grua.registrarEvento('T', escalar_actividad, escalar_sku, 0)
                     # En caso de que no exista posición factible, de forma predeterminada se descarta la operación de almacenamiento

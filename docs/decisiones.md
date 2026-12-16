@@ -14,6 +14,12 @@ Plantilla para añadir una entrada nueva (las más recientes arriba):
 - **Dónde está en el código:** archivo o sección del README.
 ```
 
+## 2026-12-07 · Núcleo fijo de OpenBLAS para que los dos equipos den los mismos tiempos
+- **Contexto:** el mismo agente daba tiempos distintos en este equipo (Ryzen 5 3400G) y en omarchy (Intel i5-11300H) en 15 de 54 listas de validación (hasta 1,9 %). OpenBLAS elige sus rutinas según el procesador (SkylakeX con AVX-512 en el Intel) y cada una redondea distinto, lo que cambia decisiones casi empatadas del agente. La versión de Python (3.14 frente a 3.15) no era la causa, ni las rutinas AVX-512 de NumPy (apagarlas no cambia nada).
+- **Decisión:** `scripts/experimentos.py` y `scripts/cluster.py` fijan `OPENBLAS_CORETYPE=Haswell` antes de importar numpy. Comprobado: calzado/baja/0,7, semilla 200 001, agente_fcfs, 843 570,171 s en los dos equipos (antes 850 865,519 aquí y 850 935,895 allá).
+- **Alternativas descartadas:** igualar la versión de Python (no es la causa); correr todo en un solo equipo (pierde la mitad del cómputo).
+- **Consecuencia:** las corridas del agente anteriores a esta fecha (b0c, e9cero, b1c, b3c, b4c) mezclan los dos núcleos según el equipo que las corrió; cada valor es una evaluación válida, pero no se reproduce bit a bit en el otro equipo. Las pruebas A y B ya corren con el núcleo fijo. Las heurísticas no dependen del núcleo: en la prueba A, `mas_cercana_grua` en omarchy con el núcleo fijo da los 108 tiempos de `aprendizaje_ref.csv` (local) sin ninguna diferencia. Solo cambian las corridas del agente (por ejemplo, el agente final FCFS da 10,69 % en omarchy y 10,59 % en local).
+
 ## 2026-11-14 · Las tareas sin ejecutar con φ = 0,85 se reportan y no se cambia el suministro
 - **Contexto:** la reposición por lotes no revisa la capacidad de la estantería. Con φ = 0,85 el inventario que pide la lista supera por momentos las 720 celdas: el almacenamiento que no encuentra celda libre se descarta y la recuperación posterior de esa unidad se omite. Los capítulos 7, 8 y 10 decían que ningún almacenamiento se descartaba. En los CSV queda sin ejecutar el 0,77 % de las tareas en B0 y B1, el 1,27 % en B2 (hasta 3,48 %), el 0,42 % en B3 con φ = 0,85 (nada con 0,50 y 0,70) y el 0,14 % en B4.
 - **Decisión:** se corrige el texto de la tesis y se reporta la fracción por bloque (sección «Tareas no Ejecutadas» del capítulo 11). El modelo de suministro y los resultados no cambian.

@@ -20,6 +20,14 @@ class PoliticaAsignacion:
     # Nombre representativo, se usa para identificar la política en los resultados
     nombre = ''
 
+    # Identificador de la última decisión, que el controlador guarda en el ítem ubicado. Solo el agente en entrenamiento lo usa
+    escalar_ultima_decision = None
+
+    def cobrar(self, escalar_decision, escalar_tiempo):
+        # El controlador avisa el tiempo que causa un ítem (su recuperación o su reubicación) a la decisión que lo ubicó.
+        # Las heurísticas lo ignoran; el agente lo usa para atribuir la recompensa al entrenar
+        pass
+
     def __init__(self, instancia_estanteria, instancia_grua, instancia_puntoES, config):
         self.instancia_estanteria = instancia_estanteria
         self.instancia_grua = instancia_grua

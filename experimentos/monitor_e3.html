@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E3 · curvas en vivo</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --grid: #e6e6e3; --axis: #b8b8b4;
+  --text-primary: #191919; --text-secondary: #666666; --ref: #8a8a86;
+  --series-C: #b8b8b4; --series-C0: #8a8a86; --series-a: #257de0; --series-b: #f47230; --series-c: #00b894; --series-d: #6a4ce2; --series-e: #ec4647; --series-f: #f2a600;
+}
+@media (prefers-color-scheme: dark) {
+  .viz-root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --grid: #2a2a2a; --axis: #4a4a4a;
+    --text-primary: #efefef; --text-secondary: #9c9c9c; --ref: #8d8d8d;
+    --series-C: #5a5a5a; --series-C0: #7a7a7a; --series-a: #338ced; --series-b: #e76624; --series-c: #00a888; --series-d: #9887ef; --series-e: #eb6263; --series-f: #d28e05;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.viz-root { background: var(--surface-0); color: var(--text-primary); min-height: 100vh; padding: 24px; }
+.tarjeta { background: var(--surface-1); border-radius: 12px; padding: 20px 24px; max-width: 1100px; margin: 0 auto; }
+h1 { font-size: 18px; margin: 0 0 4px; font-weight: 600; }
+.sub { color: var(--text-secondary); margin: 0 0 14px; }
+.leyenda { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 8px; color: var(--text-secondary); }
+.leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+.leyenda i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.leyenda i.ref { background: none; border-top: 2px dashed var(--ref); height: 0; }
+.leyenda i.punto { width: 9px; height: 9px; border-radius: 50%; background: var(--text-secondary); }
+svg { width: 100%; height: auto; display: block; overflow: visible; }
+svg text { fill: var(--text-secondary); font-size: 12px; }
+.tip { position: fixed; pointer-events: none; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--grid);
+       border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.15); display: none; white-space: nowrap; }
+.tip b { font-weight: 600; }
+.pie { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; color: var(--text-secondary); font-size: 12px; }
+button { font: inherit; color: var(--text-primary); background: none; border: 1px solid var(--axis); border-radius: 6px; padding: 3px 10px; cursor: pointer; }
+table { border-collapse: collapse; margin-top: 12px; font-size: 12px; width: 100%; }
+th, td { text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--grid); }
+th:first-child, td:first-child { text-align: left; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="tarjeta">
+  <h1>Pruebas E3 y E4: ¿aporta el aprendizaje sobre la regla de la salida estimada (D)?</h1>
+  <p class="sub">Inventario sintético, llenado 70 %, FCFS estricta. Ventaja frente a la heurística más cercana a la grúa (más alto es mejor).
+    Líneas: episodios de entrenamiento (exploran al azar). Puntos: puntos de control evaluados en las 2 semillas de validación.</p>
+  <div class="leyenda" id="leyenda"></div>
+  <svg id="g" viewBox="0 0 1000 470" role="img" aria-label="Ventaja frente a la heurística por decisiones de entrenamiento"></svg>
+  <div class="pie"><span id="estado">Cargando…</span><button id="btnTabla">Ver tabla</button></div>
+  <div id="tabla" hidden></div>
+</div>
+<div class="tip" id="tip"></div>
+</div>
+<script>
+const NS = "http://www.w3.org/2000/svg", W = 1000, H = 470, M = {l: 56, r: 110, t: 14, b: 40};
+const svg = document.getElementById("g"), tip = document.getElementById("tip");
+const css = v => getComputedStyle(document.querySelector(".viz-root")).getPropertyValue(v).trim();
+const el = (t, a, p = svg) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+const fmt = x => x.toLocaleString("es-CO", {maximumFractionDigits: 1, minimumFractionDigits: 1});
+let ultimo = null;
+
+function leyenda(d) {
+  const L = document.getElementById("leyenda"); L.innerHTML = "";
+  for (const k in d.series) L.insertAdjacentHTML("beforeend", `<span><i style="background:var(--series-${k})"></i>${d.series[k].nombre}</span>`);
+  L.insertAdjacentHTML("beforeend", `<span><i class="ref"></i>Reglas de referencia</span><span><i class="punto"></i>Validación</span>`);
+}
+
+function dibujar(d) {
+  svg.innerHTML = "";
+  const todos = [];
+  for (const k in d.series) for (const p of [...d.series[k].entrenamiento, ...d.series[k].validacion]) if (p.ventaja != null) todos.push(p.ventaja);
+  for (const r of d.referencias) todos.push(r.ventaja);
+  todos.push(0);
+  let y0 = Math.floor(Math.min(...todos) / 5) * 5, y1 = Math.ceil(Math.max(...todos) / 5) * 5;
+  const xMax = d.pasos_meta;
+  const X = p => M.l + (W - M.l - M.r) * p / xMax, Y = v => M.t + (H - M.t - M.b) * (y1 - v) / (y1 - y0);
+  for (let v = y0; v <= y1; v += 5) {
+    el("line", {x1: M.l, x2: W - M.r, y1: Y(v), y2: Y(v), stroke: v === 0 ? css("--axis") : css("--grid"), "stroke-width": 1});
+    el("text", {x: M.l - 8, y: Y(v) + 4, "text-anchor": "end"}).textContent = v + " %";
+  }
+  for (let p = 0; p <= xMax; p += 25000) {
+    el("text", {x: X(p), y: H - M.b + 18, "text-anchor": "middle"}).textContent = p === 0 ? "0" : (p / 1000) + " k";
+  }
+  el("text", {x: (M.l + W - M.r) / 2, y: H - 4, "text-anchor": "middle"}).textContent = "Decisiones de entrenamiento";
+  // referencias: guiones grises con su nombre a la derecha (separadas si quedan muy juntas)
+  const etiquetas = [];
+  for (const r of d.referencias) {
+    el("line", {x1: M.l, x2: W - M.r, y1: Y(r.ventaja), y2: Y(r.ventaja), stroke: css("--ref"), "stroke-width": 1.5, "stroke-dasharray": "5 4"});
+    el("text", {x: M.l + 8, y: Y(r.ventaja) + 16, fill: css("--text-primary"), stroke: css("--surface-1"), "stroke-width": 4, "paint-order": "stroke"}).textContent = `${r.nombre}  ${fmt(r.ventaja)} %`;
+  }
+  const finales = [];
+  for (const k in d.series) {
+    const s = d.series[k], pts = s.entrenamiento.filter(p => p.ventaja != null);
+    if (pts.length) {
+      el("polyline", {points: pts.map(p => `${X(p.pasos)},${Y(p.ventaja)}`).join(" "), fill: "none", stroke: `var(--series-${k})`,
+                      "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round"});
+      const u = pts[pts.length - 1];
+      finales.push({y: Y(u.ventaja), txt: `${k}  ${fmt(u.ventaja)} %`, color: `var(--series-${k})`});
+    }
+    for (const p of s.validacion) if (p.ventaja != null)
+      el("circle", {cx: X(p.pasos), cy: Y(p.ventaja), r: 5.5, fill: `var(--series-${k})`, stroke: css("--surface-1"), "stroke-width": 2});
+  }
+  // etiquetas directas a la derecha, sin chocar
+  const lab = [...etiquetas, ...finales].sort((a, b) => a.y - b.y);
+  for (let i = 1; i < lab.length; i++) if (lab[i].y - lab[i - 1].y < 15) lab[i].y = lab[i - 1].y + 15;
+  for (const e of lab) {
+    if (e.color) el("rect", {x: W - M.r + 10, y: e.y - 5, width: 10, height: 3, rx: 1.5, fill: e.color});
+    el("text", {x: W - M.r + (e.color ? 26 : 10), y: e.y + 4, fill: css("--text-primary")}).textContent = e.txt;
+  }
+  // capa de hover: cruz vertical y tooltip con el episodio más cercano de cada variante
+  const cruz = el("line", {y1: M.t, y2: H - M.b, stroke: css("--axis"), "stroke-width": 1, visibility: "hidden"});
+  const zona = el("rect", {x: M.l, y: M.t, width: W - M.l - M.r, height: H - M.t - M.b, fill: "transparent"});
+  zona.addEventListener("mousemove", ev => {
+    const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width, pasos = (px - M.l) / (W - M.l - M.r) * xMax;
+    let filas = "";
+    for (const k in d.series) {
+      const pts = d.series[k].entrenamiento; if (!pts.length) continue;
+      const p = pts.reduce((a, b) => Math.abs(b.pasos - pasos) < Math.abs(a.pasos - pasos) ? b : a);
+      filas += `<div><span style="color:var(--series-${k})">●</span> <b>${k}</b> ${fmt(p.ventaja)} % · ${p.pasos.toLocaleString("es-CO")} dec. · semilla ${p.semilla}</div>`;
+      for (const v of d.series[k].validacion) if (Math.abs(X(v.pasos) - px) < 8) filas += `<div>&nbsp;&nbsp;validación ${fmt(v.ventaja)} % (${v.n} semillas)</div>`;
+    }
+    cruz.setAttribute("x1", px); cruz.setAttribute("x2", px); cruz.setAttribute("visibility", "visible");
+    tip.innerHTML = filas || "Sin datos todavía"; tip.style.display = "block";
+    tip.style.left = Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = (ev.clientY + 14) + "px";
+  });
+  zona.addEventListener("mouseleave", () => { tip.style.display = "none"; cruz.setAttribute("visibility", "hidden"); });
+}
+
+function tabla(d) {
+  let h = "<table><tr><th>Variante</th><th>Decisiones</th><th>Semilla</th><th>Ventaja (entrenamiento)</th><th>Ventaja (validación)</th></tr>";
+  for (const k in d.series) {
+    const val = Object.fromEntries(d.series[k].validacion.map(v => [v.pasos, v.ventaja]));
+    for (const p of d.series[k].entrenamiento)
+      h += `<tr><td>${d.series[k].nombre}</td><td>${p.pasos.toLocaleString("es-CO")}</td><td>${p.semilla}</td><td>${fmt(p.ventaja)} %</td><td>${p.pasos in val ? fmt(val[p.pasos]) + " %" : ""}</td></tr>`;
+    for (const v of d.series[k].validacion) if (!d.series[k].entrenamiento.some(p => p.pasos === v.pasos))
+      h += `<tr><td>${d.series[k].nombre}</td><td>${v.pasos.toLocaleString("es-CO")}</td><td></td><td></td><td>${fmt(v.ventaja)} %</td></tr>`;
+  }
+  for (const r of d.referencias) h += `<tr><td>${r.nombre}</td><td></td><td></td><td></td><td>${fmt(r.ventaja)} %</td></tr>`;
+  document.getElementById("tabla").innerHTML = h + "</table>";
+}
+
+async function actualizar() {
+  try {
+    const d = await (await fetch("/datos")).json();
+    ultimo = d; leyenda(d); dibujar(d); tabla(d);
+    const n = Object.values(d.series).map(s => s.entrenamiento.length ? s.entrenamiento.at(-1).pasos : 0);
+    document.getElementById("estado").textContent =
+      `Actualizado ${new Date().toLocaleTimeString("es-CO")} · avance ${n.map(x => Math.round(100 * x / d.pasos_meta) + " %").join(" / ")} (${Object.keys(d.series).join(" / ")}) · se refresca cada 15 s`;
+  } catch (e) { document.getElementById("estado").textContent = "Sin conexión con el monitor: " + e; }
+}
+document.getElementById("btnTabla").onclick = () => { const t = document.getElementById("tabla"); t.hidden = !t.hidden;
+  document.getElementById("btnTabla").textContent = t.hidden ? "Ver tabla" : "Ocultar tabla"; };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => ultimo && dibujar(ultimo));
+actualizar(); setInterval(actualizar, 15000);
+</script>
+</body>
+</html>

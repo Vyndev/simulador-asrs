@@ -53,3 +53,39 @@ def celdas_candidatas(instancia_estanteria, matriz_tiempos, matriz_perfil, matri
 
     matriz_caracteristicas = np.column_stack([vector_tiempo, vector_tiempo_es, vector_capa, vector_mismo_sku, matriz_perfil_vecino])
     return matriz_indices, matriz_caracteristicas
+
+
+DIAS_ESCALA_SALIDA = 30.0  # días: la escala logarítmica de las características de salida llega a 1 con un mes
+
+
+def caracteristicas_salida(instancia_estanteria, matriz_indices, escalar_sku, vector_tasa):
+    # Cuándo se espera que salgan la unidad nueva y la unidad de atrás de cada candidata, con la regla FCFS y la tasa de demanda de su SKU
+    #   vector_tasa: recuperaciones por día de cada SKU (una por SKU - 1), ya acotada por debajo
+    # Con FCFS una unidad sale cuando se han pedido todas las más antiguas de su SKU: si hay k más antiguas y se piden r por día, sale en
+    # unos (k + 1) / r días. La unidad nueva es la más reciente de su SKU, así que k es todo su inventario en la estantería.
+    # Devuelve una matriz (M, 3) con, por cada candidata,
+    #   0  días hasta la salida de la unidad nueva, ln(1 + días) / ln(1 + 30)
+    #   1  días hasta la salida de la unidad de atrás, en la misma escala (0 si no hay)
+    #   2  1 si la unidad de atrás se espera que salga antes que la nueva, es decir, si la nueva la bloquearía; 0 en otro caso
+    lista_items = [it for it in instancia_estanteria.matriz_contenedor_items.ravel().tolist() if isinstance(it, Item)]
+    vector_skus = np.fromiter((it.escalar_sku for it in lista_items), dtype=np.int64, count=len(lista_items))
+    vector_etiquetas = np.fromiter((it.escalar_etiqueta_generacion for it in lista_items), dtype=np.int64, count=len(lista_items))
+    escalar_escala = np.log1p(DIAS_ESCALA_SALIDA)
+
+    def tasa(escalar_s):
+        return vector_tasa[escalar_s - 1] if 1 <= escalar_s <= len(vector_tasa) else float(vector_tasa.min())
+
+    escalar_dias_nueva = (np.count_nonzero(vector_skus == escalar_sku) + 1) / tasa(escalar_sku)
+    matriz = np.zeros((len(matriz_indices), 3))
+    matriz[:, 0] = min(np.log1p(escalar_dias_nueva) / escalar_escala, 2.0)
+    for escalar_i, (f, c, k) in enumerate(matriz_indices.tolist()):
+        if k == 0:
+            continue
+        instancia_atras = instancia_estanteria.matriz_contenedor_items[f, c, k - 1]
+        if not isinstance(instancia_atras, Item):
+            continue
+        escalar_mas_antiguas = np.count_nonzero((vector_skus == instancia_atras.escalar_sku) & (vector_etiquetas < instancia_atras.escalar_etiqueta_generacion))
+        escalar_dias_atras = (escalar_mas_antiguas + 1) / tasa(instancia_atras.escalar_sku)
+        matriz[escalar_i, 1] = min(np.log1p(escalar_dias_atras) / escalar_escala, 2.0)
+        matriz[escalar_i, 2] = float(escalar_dias_atras < escalar_dias_nueva)
+    return matriz

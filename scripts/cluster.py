@@ -12,6 +12,10 @@ una huella de los tres al conectar y rechaza al que difiera. La clave evita cone
 en una red de confianza.
 """
 import os
+# Núcleo fijo de OpenBLAS (2026-12-07): OpenBLAS elige sus rutinas según el procesador (Haswell/Zen en el Ryzen, SkylakeX en el Intel de
+# omarchy) y cada una redondea distinto, lo que cambia decisiones casi empatadas del agente entre equipos. Con el mismo núcleo, los dos
+# equipos dan tiempos idénticos (comprobado en calzado/baja/0,7, semilla 200 001: 843 570,171 s en ambos). Debe fijarse antes de importar numpy.
+os.environ["OPENBLAS_CORETYPE"] = "Haswell"
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # raíz del proyecto, para importar asrs
@@ -62,6 +66,12 @@ def huella(dic_modelos, lista_fuentes):
     with open(os.path.join(RAIZ_PROYECTO, "scripts", "experimentos.py"), "rb") as archivo:
         suma.update(archivo.read().replace(b"\r\n", b"\n"))
     dic = {"código": suma.hexdigest()}
+    # La información de salida del agente depende de una variable de entorno y, en modo anticipación, de los plazos reales de los pedidos:
+    # sin esto un equipo con otro modo simularía otro agente sin que nadie lo note
+    dic["ASRS_INFO_SALIDA"] = os.environ.get("ASRS_INFO_SALIDA", "(sin definir)")
+    txt_plazos = os.path.join(RAIZ_PROYECTO, "experimentos", "anticipacion_ecommerce_horas.npy")
+    if dic["ASRS_INFO_SALIDA"].startswith("anticipacion"):
+        dic["plazos de los pedidos"] = _sha(txt_plazos) if os.path.isfile(txt_plazos) else "falta"
     for txt_ruta in sorted({ruta for ruta, _ in dic_modelos.values()}):
         txt_absoluta = txt_ruta if os.path.isabs(txt_ruta) else os.path.join(RAIZ_PROYECTO, txt_ruta)
         dic["modelo " + txt_ruta] = _sha(txt_absoluta) if os.path.isfile(txt_absoluta) else "falta"
